@@ -49,5 +49,10 @@
     sw = switch
     ll = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
 	date = local
+	dv = "!f() { nvim \"+DiffviewOpen $*\"; }; f"
 [include]
 	path = ~/delta-themes.gitconfig
+[difftool "nvimdiff"]
+	cmd = nvim -R -f -d -c \"wincmd l\" -c \"cd $GIT_PREFIX\" \"$LOCAL\" \"$REMOTE\"
+[difftool]
+	prompt = false
