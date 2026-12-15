@@ -80,6 +80,11 @@ ZSH_THEME="nicoulaj"
 
 # Would you like to use another custom folder than $ZSH/custom?
 # ZSH_CUSTOM=/path/to/new-custom-folder
+#
+## OSC 133: mark prompt start so nvim's :terminal [[ / ]] can jump prompts
+_osc133_prompt_start() { printf '\e]133;A\a' }
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _osc133_prompt_start
 
 zstyle ':omz:plugins:nvm' lazy yes
 # to show fzf-tab completion in floating tmux window
