@@ -122,7 +122,7 @@ plugins=(
     docker-compose
 )
 
-FPATH="$(brew --prefix)/share/zsh/site-functions:$HOME/.zsh/completions:${FPATH}"
+FPATH="${HOMEBREW_PREFIX:-/opt/homebrew}/share/zsh/site-functions:$HOME/.zsh/completions:${FPATH}"
 if [ -f "$HOME/.secrets.zsh" ]; then
   source "$HOME/.secrets.zsh"
 fi
@@ -180,7 +180,6 @@ export XDG_CONFIG_HOME="$HOME/.config"
 
 export TESTCONTAINERS_RYUK_DISABLED=false
 export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
-export TESTCONTAINERS_HOST_OVVERRIDE=$(colima ls -j | jq -r '.address')
 export DOCKER_HOST="unix://${HOME}/.config/colima/default/docker.sock"
 export DISABLE_TELEMETRY=1 
 
