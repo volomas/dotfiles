@@ -256,6 +256,7 @@ local appearance = {
   pane_density  = "compact",                                  -- tighter pane spacing
   tabs_fill     = false,                                      -- tabs sized to content, not stretched
   tab_icons     = 1,                                          -- one pane icon per tab
+  quick_switcher = true,                                      -- enables cmd+p Go to Anything (experimental in 1.0)
 }
 
 local function set(name, value)
@@ -283,6 +284,7 @@ rex.action{
     set("interface.panes.density", a.pane_density)
     set("interface.tab_behavior.fill", a.tabs_fill)
     set("interface.tabs.count", a.tab_icons)
+    set("developer.experimental.new_quick_switcher", a.quick_switcher)
     rex.client.queue("client.theme.change", { name = a.theme })
   end,
 }
