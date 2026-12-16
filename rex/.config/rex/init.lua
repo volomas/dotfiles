@@ -143,8 +143,49 @@ local function tracked(key, action, args)
   rex.bind(key, name)
 end
 
+local home = os.getenv("HOME")
+local rex_config_dir = (os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/rex"
+
+-- Deterministic color-coding for session labels (hashed from base name).
+local session_colors = {
+  palette = { "🟥", "🟧", "🟨", "🟩", "🟦", "🟪", "🟫" },
+}
+
+function session_colors.strip(label)
+  if type(label) ~= "string" then return "" end
+  for _, sq in ipairs(session_colors.palette) do
+    if label:sub(1, #sq) == sq then
+      return (label:sub(#sq + 1):gsub("^%s+", ""))
+    end
+  end
+  return label
+end
+
+function session_colors.format(label)
+  local base = session_colors.strip(label)
+  if base == "" then return label end
+  local h = 5381
+  for i = 1, #base do
+    h = (h * 33 + base:byte(i)) % 2147483647
+  end
+  return session_colors.palette[(h % #session_colors.palette) + 1] .. " " .. base
+end
+
+function session_colors.apply(session_id, label)
+  if not session_id or not label or label == "" then return false end
+  local desired = session_colors.format(label)
+  if desired == label then return false end
+  return pcall(rex.call, "session.set_label", { session_id = session_id, label = desired })
+end
+
+function session_colors.apply_all()
+  local list = rex.call("session.list") or {}
+  for _, s in ipairs(list.sessions or {}) do
+    session_colors.apply(s.session_id, s.label)
+  end
+end
+
 tracked("cmd+p", "pane.go_to")
-tracked("cmd+n", "session.new")
 tracked("cmd+t", "client.tab.new")
 tracked("ctrl+tab", "client.tab.next")
 tracked("ctrl+shift+tab", "client.tab.previous")
@@ -155,14 +196,43 @@ for n = 1, 9 do
   tracked("alt+" .. n, "client.tab.goto", { index = n })
 end
 
+-- New session (cmd+n) with deterministic color-coded label.
+rex.action{
+  name = "new_session_colored", title = "New Session (Color-Coded)", category = "Session",
+  run = function(ctx)
+    remember(ctx)
+    local created, err = rex.call("session.create", {
+      initial_windows = { {
+        layout = rex.layout.block{ flavor = "com.superlogical.terminal.shell" },
+      } },
+    })
+    if not created then error(err, 0) end
+    local list = rex.call("session.list") or {}
+    for _, s in ipairs(list.sessions or {}) do
+      if s.session_id == created.session_id then
+        session_colors.apply(s.session_id, s.label)
+        break
+      end
+    end
+    rex.client.queue("session.select", { session_id = created.session_id })
+  end,
+}
+rex.bind("cmd+n", "new_session_colored")
+
+rex.action{
+  name = "colorize_sessions", title = "Color-Code All Sessions", category = "Session",
+  keywords = "color badge square label session",
+  run = function()
+    session_colors.apply_all()
+  end,
+}
+
 -- Sessionizer (like ~/bin/tmux-sessionizer), on cmd+k: pick an existing
 -- session or a folder. A folder switches to the session named after it
 -- (basename, "." -> "_"), creating that session in the folder if needed.
 -- Rex's own session picker is still in the command palette ("Change Session…").
 -- Search paths + depths are loaded from ~/.config/rex/sessionizer.conf
 -- (plus optional ~/.config/rex/sessionizer.conf.local for machine-specific paths).
-local home = os.getenv("HOME")
-local rex_config_dir = (os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/rex"
 
 local function expand_path(p)
   p = p:gsub("^%s+", ""):gsub("%s+$", "")
@@ -245,6 +315,7 @@ rex.action{
     local list = rex.call("session.list") or {}
     for _, s in ipairs(list.sessions or {}) do
       by_label[s.label] = s.session_id
+      by_label[session_colors.strip(s.label)] = s.session_id
       if s.session_id ~= ctx.session_id then
         items[#items + 1] = { id = "s:" .. s.session_id, title = s.label, detail = "session" }
       end
@@ -264,7 +335,7 @@ rex.action{
       session_id = by_label[name]
       if not session_id then
         local created, err = rex.call("session.create", {
-          label = name,
+          label = session_colors.format(name),
           initial_windows = { {
             layout = rex.layout.block{ flavor = "com.superlogical.terminal.shell", options = { cwd = dir } },
           } },
