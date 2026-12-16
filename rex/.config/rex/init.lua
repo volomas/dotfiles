@@ -10,6 +10,9 @@ rex.bind("ctrl+a>r", "client.config.reload")
 rex.bind("ctrl+a>v", "pane.split", { direction = "right" })
 rex.bind("ctrl+a>h", "pane.split", { direction = "down" })
 
+-- Zoom pane (native shift+cmd+enter is taken by Ghostty's global quick terminal)
+rex.bind("ctrl+a>z", "pane.zoom")
+
 -- Jump to tab by index: see tracked() below (alt+1..9, cmd+1..9)
 
 -- Send Ctrl+L to clear terminal
