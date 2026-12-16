@@ -159,23 +159,78 @@ end
 -- session or a folder. A folder switches to the session named after it
 -- (basename, "." -> "_"), creating that session in the folder if needed.
 -- Rex's own session picker is still in the command palette ("Change Session…").
+-- Search paths + depths are loaded from ~/.config/rex/sessionizer.conf
+-- (plus optional ~/.config/rex/sessionizer.conf.local for machine-specific paths).
 local home = os.getenv("HOME")
-local search_paths = {  -- { path, depth }, mirrors tmux-sessionizer.conf
-  { home, 1 }, { home .. "/personal", 1 }, { home .. "/work", 1 },
-  { home .. "/.config", 1 }, { home .. "/dotfiles/.config", 1 },
-}
+local rex_config_dir = (os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")) .. "/rex"
+
+local function expand_path(p)
+  p = p:gsub("^%s+", ""):gsub("%s+$", "")
+  if p == "~" or p == "$HOME" then
+    return home
+  elseif p:sub(1, 2) == "~/" then
+    return home .. p:sub(2)
+  elseif p:sub(1, 6) == "$HOME/" then
+    return home .. p:sub(6)
+  end
+  return p
+end
+
+local function load_search_paths()
+  local paths = {}
+  local files = {
+    rex_config_dir .. "/sessionizer.conf",
+    rex_config_dir .. "/sessionizer.conf.local",
+  }
+  for _, file in ipairs(files) do
+    local f = io.open(file, "r")
+    if f then
+      for line in f:lines() do
+        line = line:gsub("^%s+", ""):gsub("%s+$", "")
+        if line ~= "" and line:sub(1, 1) ~= "#" then
+          local path, depth = line:match("^(.-)%s+(%d+)$")
+          if not path then
+            path, depth = line:match("^(.-):(%d+)$")
+          end
+          if not path then
+            path, depth = line, "1"
+          end
+          path = expand_path(path):gsub("([^/])/+$", "%1")
+          if path ~= "" then
+            paths[#paths + 1] = { path, tonumber(depth) }
+          end
+        end
+      end
+      f:close()
+    end
+  end
+  return paths
+end
 
 local function session_name(dir)
   return (dir:gsub("/+$", ""):match("[^/]+$") or dir):gsub("%.", "_")
 end
 
 local function list_dirs()
-  local dirs = {}
-  for _, sp in ipairs(search_paths) do
-    local r = rex.exec{ "/usr/bin/find", sp[1], "-mindepth", "1", "-maxdepth", tostring(sp[2]),
-      "-path", "*/.git", "-prune", "-o", "-type", "d", "-print" }
+  local dirs, seen = {}, {}
+  for _, sp in ipairs(load_search_paths()) do
+    local root, depth = sp[1], sp[2]
+    local cmd
+    if depth == 0 then
+      cmd = { "/usr/bin/find", "-H", root, "-maxdepth", "0", "-type", "d", "-print" }
+    else
+      cmd = { "/usr/bin/find", "-H", root, "-mindepth", "1", "-maxdepth", tostring(depth),
+        "-path", "*/.git", "-prune", "-o", "-type", "d", "-print" }
+    end
+    local r = rex.exec(cmd)
     if r and r.stdout then
-      for line in r.stdout:gmatch("[^\n]+") do dirs[#dirs + 1] = (line:gsub("/+$", "")) end
+      for line in r.stdout:gmatch("[^\n]+") do
+        local d = line:gsub("([^/])/+$", "%1")
+        if d ~= "" and not seen[d] then
+          seen[d] = true
+          dirs[#dirs + 1] = d
+        end
+      end
     end
   end
   return dirs

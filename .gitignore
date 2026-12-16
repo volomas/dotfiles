@@ -7,3 +7,4 @@
 .config/colima/ssh_config
 .config/colima/default
 .config/colima/_lima
+rex/.config/rex/sessionizer.conf.local
