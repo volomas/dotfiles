@@ -352,8 +352,34 @@ rex.bind("cmd+k", "sessionizer")
 -- Kill the current session
 rex.bind("ctrl+cmd+w", "session.close")
 
+-- Rename session, keeping the color-coded square (recomputed from the new name).
+rex.action{
+  name = "rename_session_colored", title = "Rename Session (Color-Coded)…", category = "Session",
+  keywords = "rename label session color",
+  run = function(ctx)
+    if not ctx.session_id then return end
+    local current = ""
+    local list = rex.call("session.list") or {}
+    for _, s in ipairs(list.sessions or {}) do
+      if s.session_id == ctx.session_id then current = s.label or "" break end
+    end
+    local name = rex.ui.input{
+      title = "Rename session",
+      value = session_colors.strip(current),
+      confirm = "Rename",
+    }
+    if name == nil then return end
+    name = name:gsub("^%s+", ""):gsub("%s+$", "")
+    if name == "" then return end
+    local ok, err = rex.call("session.set_label", {
+      session_id = ctx.session_id, label = session_colors.format(name),
+    })
+    if not ok then error(err, 0) end
+  end,
+}
+
 -- Rename
-rex.bind("shift+cmd+r", "session.rename")
+rex.bind("shift+cmd+r", "rename_session_colored")
 rex.bind("alt+cmd+r", "client.tab.rename")
 
 -- Appearance, mirrored from ~/.config/ghostty/config.ghostty
