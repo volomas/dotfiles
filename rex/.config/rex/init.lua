@@ -13,7 +13,7 @@ rex.bind("ctrl+a>h", "pane.split", { direction = "down" })
 -- Zoom pane (native shift+cmd+enter is taken by Ghostty's global quick terminal)
 rex.bind("ctrl+a>z", "pane.zoom")
 
--- Jump to tab by index: see tracked() below (alt+1..9, cmd+1..9)
+-- Jump to tab by index: see tracked() below (cmd+1..9)
 
 -- Send Ctrl+L to clear terminal
 rex.bind("ctrl+a>ctrl+l", "pane.send_key", { key = "ctrl+l" })
@@ -34,28 +34,64 @@ local function is_vim(block_id)
   return is_vim_name(fg.argv0) or is_vim_name(fg.name)
 end
 
+local omniwmctl = "/opt/homebrew/bin/omniwmctl"
+
+local function focused_block_in(session_id)
+  local view = rex.session.view(session_id and { session_id = session_id } or {})
+  if not view then return nil end
+  for _, w in ipairs(view.windows or {}) do
+    if w.window_id == view.active_window_id then
+      return w.focused_block_id
+    end
+  end
+  return nil
+end
+
+local function focus_or_wm(ctx, direction)
+  local sid = ctx and ctx.session_id or nil
+  local before = (ctx and ctx.block_id) or focused_block_in(sid)
+  local args = { direction = direction }
+  if sid then args.session_id = sid end
+  rex.session.focus_direction(args)
+  local after = focused_block_in(sid)
+  if before == nil or after == nil or after == before then
+    rex.exec({ omniwmctl, "command", "focus", direction })
+  end
+end
+
 local function navigate(direction)
   return function(ctx)
     if is_vim(ctx.block_id) then
       return false
     end
-    rex.session.focus_direction{ direction = direction }
+    focus_or_wm(ctx, direction)
     return true
   end
 end
 
-rex.bind("ctrl+h", navigate("left"))
-rex.bind("ctrl+j", navigate("down"))
-rex.bind("ctrl+k", navigate("up"))
-rex.bind("ctrl+l", navigate("right"))
+for _, dir in ipairs({ "left", "down", "up", "right" }) do
+  rex.action{
+    name = "focus_or_wm_" .. dir,
+    title = "Focus " .. dir .. " (Rex / OmniWM)",
+    category = "Navigation",
+    run = function(ctx)
+      focus_or_wm(ctx, dir)
+    end,
+  }
+end
+
+rex.bind("alt+h", navigate("left"))
+rex.bind("alt+j", navigate("down"))
+rex.bind("alt+k", navigate("up"))
+rex.bind("alt+l", navigate("right"))
 
 -- Session/tab navigation uses Rex's native Mac shortcuts, plus strict
 -- alternation (tmux "last-window" / "switch-client -l"):
---   cmd+k          Change Session… (picker)
+--   cmd+k, ctrl+;  Change Session… (picker)
 --   cmd+p          Go to Anything… (sessions, tabs, panes)
 --   cmd+\          Last tab in this session (press again to come back)
---   cmd+'          Last session (press again to come back)
---   cmd+1..9, alt+1..9, ctrl+tab, ctrl+shift+tab, shift+cmd+[ / ]  tabs
+--   cmd+', ctrl+'  Last session (press again to come back)
+--   cmd+1..9, ctrl+tab, ctrl+shift+tab, shift+cmd+[ / ]  tabs
 --
 -- Rex sends the config no focus events, so the keys above record where you are
 -- each time you press them, keeping a most-recently-used list of tabs. Moving
@@ -129,6 +165,7 @@ rex.action{
 }
 rex.bind("cmd+\\", "last_window")
 rex.bind("cmd+'", "last_session")
+rex.bind("ctrl+'", "last_session")
 
 -- Record the current tab, then do the native action.
 local function tracked(key, action, args)
@@ -193,7 +230,6 @@ tracked("shift+cmd+]", "client.tab.next")
 tracked("shift+cmd+[", "client.tab.previous")
 for n = 1, 9 do
   tracked("cmd+" .. n, "client.tab.goto", { index = n })
-  tracked("alt+" .. n, "client.tab.goto", { index = n })
 end
 
 -- New session (cmd+n) with deterministic color-coded label.
@@ -348,6 +384,7 @@ rex.action{
   end,
 }
 rex.bind("cmd+k", "sessionizer")
+rex.bind("ctrl+;", "sessionizer")
 
 -- Kill the current session
 rex.bind("ctrl+cmd+w", "session.close")

@@ -8,3 +8,5 @@
 .config/colima/default
 .config/colima/_lima
 rex/.config/rex/sessionizer.conf.local
+karabiner/.config/karabiner/automatic_backups
+karabiner/.config/karabiner/assets
