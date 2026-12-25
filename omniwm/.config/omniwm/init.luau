@@ -1,7 +1,10 @@
 --!strict
 
 local SCRATCHPAD_SCALE = 0.85
-local READS: { ConfigRead } = { "windows", "monitors", "frames", "details" }
+local WORK_COMMS_WORKSPACE = "10"
+local TEAMS_BUNDLE_ID = "com.microsoft.teams2"
+local READS: { ConfigRead } = { "windows", "monitors", "frames", "columns", "details" }
+local WORK_COMMS_READS: { ConfigRead } = { "windows", "columns", "details" }
 
 local sized: { [string]: boolean } = {}
 
@@ -73,13 +76,40 @@ local function findWindow(windows: { read [number]: ConfigWindowRow }?, id: stri
     return nil
 end
 
-omniwm.on("config.reloaded", function(event)
-    if not event.windows then
+local function ensureTeamsFirst(windows: { read [number]: ConfigWindowRow }?)
+    if not windows then
         return
     end
-    for _, win in event.windows do
-        centerScratchpadWindow(win, event.monitors, true)
+
+    local candidate: ConfigWindowRow? = nil
+    for _, win in windows do
+        if
+            win.workspace == WORK_COMMS_WORKSPACE
+            and win.bundleId == TEAMS_BUNDLE_ID
+            and not win.floating
+            and not win.scratchpad
+        then
+            if win.column == 1 then
+                return
+            end
+            if not candidate or (win.column and candidate.column and win.column < candidate.column) then
+                candidate = win
+            end
+        end
     end
+
+    if candidate then
+        omniwm.dispatch("window", "move-column-to-first", candidate.id)
+    end
+end
+
+omniwm.on("config.reloaded", function(event)
+    if event.windows then
+        for _, win in event.windows do
+            centerScratchpadWindow(win, event.monitors, true)
+        end
+    end
+    ensureTeamsFirst(event.windows)
 end, { reads = READS })
 
 omniwm.on("window.open", function(event)
@@ -87,7 +117,12 @@ omniwm.on("window.open", function(event)
     if win then
         centerScratchpadWindow(win, event.monitors, false)
     end
+    ensureTeamsFirst(event.windows)
 end, { reads = READS })
+
+omniwm.on("window.move_to_workspace", function(event)
+    ensureTeamsFirst(event.windows)
+end, { reads = WORK_COMMS_READS })
 
 omniwm.on("window.active", function(event)
     if not event.id then
@@ -132,5 +167,26 @@ omniwm.keymap.set("Control+Option+Shift+Command+E", function(context)
     end
 end, {
     label = "Toggle Finder scratchpad",
+    reads = { "windows", "details" },
+})
+
+omniwm.keymap.set("Control+Option+Shift+Command+B", function(context)
+    local hasBitwarden = false
+    if context.windows then
+        for _, win in context.windows do
+            if win.scratchpadSlot == 8 then
+                hasBitwarden = true
+                break
+            end
+        end
+    end
+
+    if hasBitwarden then
+        omniwm.dispatch(omniwm.cmd.scratchpad("toggle", 8))
+    else
+        omniwm.openApp("com.bitwarden.desktop")
+    end
+end, {
+    label = "Toggle Bitwarden scratchpad",
     reads = { "windows", "details" },
 })

@@ -68,8 +68,10 @@ local settings: OmniWMSettings = {
             minWidth = 90,
         },
         {
+            assignToWorkspace = "10",
             bundleId = "com.microsoft.Outlook",
             id = "8ECAB78B-BCDD-4245-BC25-1609A49B1C86",
+            initialContainerPrimarySpan = 0.3333333333333333,
             minHeight = 650,
             minWidth = 930,
         },
@@ -81,6 +83,7 @@ local settings: OmniWMSettings = {
             minWidth = 660,
         },
         {
+            assignToWorkspace = "3",
             bundleId = "com.superlogical.rex",
             id = "B27C006E-5E1A-42DA-BD22-BE0343B16591",
             passThrough = {
@@ -120,6 +123,67 @@ local settings: OmniWMSettings = {
             bundleId = "com.apple.finder",
             id = "03D63E9E-21B5-4F71-BD0A-E44F986694E3",
             scratchpad = 7,
+        },
+        {
+            assignToWorkspace = "1",
+            bundleId = "com.brave.Browser",
+            id = "BAEC3128-918D-49AB-B8FB-F639A4125DB6",
+        },
+        {
+            assignToWorkspace = "10",
+            bundleId = "com.microsoft.teams2",
+            id = "E379C5FB-C0D7-4AF6-8363-3778D1854280",
+            initialContainerPrimarySpan = 0.6666666666666666,
+        },
+        {
+            assignToWorkspace = "4",
+            bundleId = "com.elasticvue.app",
+            id = "E05BFC3F-ED6C-4EF9-AE1E-675BB2B2E7AA",
+        },
+        {
+            assignToWorkspace = "4",
+            bundleId = "com.brave.Browser.app.dnfpoenibinnbbckgbhendmlljoobcfg",
+            id = "D548FA64-5C61-405F-B9DF-0371F4A0A17E",
+        },
+        {
+            bundleId = "com.bitwarden.desktop",
+            id = "3F7EC33E-C0D5-4342-9F55-D78ACFCD8B3E",
+            scratchpad = 8,
+        },
+        {
+            bundleId = "com.fortinet.FortiClient",
+            id = "01760946-2296-4427-9EE9-67A80D0D023E",
+            layout = "float",
+        },
+        {
+            bundleId = "com.apple.systempreferences",
+            id = "82CE964C-FA3F-4F36-A5FC-11046B7FC9CD",
+            layout = "float",
+        },
+        {
+            bundleId = "org.pqrs.Karabiner-Elements.Settings",
+            id = "A5AB142C-B7C9-45D5-B517-53E35B2FEE82",
+            layout = "float",
+        },
+        {
+            bundleId = "org.pqrs.Karabiner-EventViewer",
+            id = "D31E9CDC-D3F4-4ACC-B39F-014A32789224",
+            layout = "float",
+        },
+        {
+            bundleId = "com.naotanhaocan.BetterMouse",
+            id = "AAB68A9D-33C8-4CE6-A20E-82C9ECDBCF42",
+            layout = "float",
+        },
+        {
+            bundleId = "com.macpaw.clearvpn.macos-site-ver",
+            id = "7D7F5F48-909A-4765-B7ED-F32ED1027290",
+            layout = "float",
+        },
+        {
+            bundleId = "org.qbittorrent.qBittorrent",
+            id = "0A5FA7EF-F83C-4FBF-BF11-762CE44A388A",
+            layout = "float",
         },
     },
     appTheming = {
@@ -1407,6 +1471,7 @@ local settings: OmniWMSettings = {
         labels = {
             ["6"] = "Gemini",
             ["7"] = "Finder",
+            ["8"] = "Bitwarden",
         },
     },
     shellPermissions = {
