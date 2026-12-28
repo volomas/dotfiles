@@ -41,13 +41,16 @@ hidutil property --matching '{"VendorID":0,"ProductID":0}' --set "{\"UserKeyMapp
 # ------------------------------------------------------------------------------
 # 2. Window Corners & Appearance (macOS Tahoe)
 # ------------------------------------------------------------------------------
-# Nearly square window corners (Tahoe default: 26, Sequoia: 10; AppKit ignores 0).
-# Revert: defaults delete -g NSConvolutionOverride1
-defaults write -g NSConvolutionOverride1 -float 1
+# Square window corners for standard windows (Override1) and utility/inspector panels (Override2).
+# Tahoe default: 26, Sequoia: 10; AppKit ignores 0, so 0.01 is the sharpest effective value.
+# Revert: defaults delete -g NSConvolutionOverride1; defaults delete -g NSConvolutionOverride2
+defaults write -g NSConvolutionOverride1 -float 0.01
+defaults write -g NSConvolutionOverride2 -float 0.01
 
-# Disable floating Liquid Glass sidebar appearance in Finder/Notes/etc.
-# Revert: defaults delete -g NSSplitViewItemSidebarDefaultsToFloatingAppearance
+# Disable floating Liquid Glass sidebar appearance and remove glass sidebar corner rounding
+# Revert: defaults delete -g NSSplitViewItemSidebarDefaultsToFloatingAppearance; defaults delete -g NSSplitViewItemGlassMinimumCornerRadius
 defaults write -g NSSplitViewItemSidebarDefaultsToFloatingAppearance -bool false
+defaults write -g NSSplitViewItemGlassMinimumCornerRadius -float 0
 
 # Dark mode
 defaults write -g AppleInterfaceStyle -string "Dark"

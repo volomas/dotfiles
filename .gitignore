@@ -10,5 +10,6 @@
 rex/.config/rex/sessionizer.conf.local
 karabiner/.config/karabiner/automatic_backups
 karabiner/.config/karabiner/assets
-omniwm/.config/omniwm/shell
+omniwm/.config/omniwm/shell/*
+!omniwm/.config/omniwm/shell/shell.luau
 omniwm/.config/omniwm/omniwm-config.d.luau
