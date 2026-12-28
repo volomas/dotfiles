@@ -793,7 +793,7 @@ local settings: OmniWMSettings = {
             id = "moveWindowToMonitor.down",
         },
         {
-            binding = "Option+Return",
+            binding = "Option+F",
             id = "toggleFullscreen",
         },
         {
@@ -969,7 +969,7 @@ local settings: OmniWMSettings = {
             id = "cycleWindowSecondarySpanBackward",
         },
         {
-            binding = "Option+Shift+F",
+            binding = "Unassigned",
             id = "toggleContainerFullPrimarySpan",
         },
         {
@@ -1309,7 +1309,7 @@ local settings: OmniWMSettings = {
             id = "rescueOffscreenWindows",
         },
         {
-            binding = "Control+Option+Shift+Command+F",
+            binding = "Option+Shift+F",
             id = "toggleFocusedWindowFloating",
         },
         {

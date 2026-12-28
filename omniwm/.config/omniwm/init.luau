@@ -149,23 +149,28 @@ omniwm.on("window.close", function(event)
     sized[event.id] = nil
 end)
 
-omniwm.keymap.set("Control+Option+Shift+Command+B", function(context)
-    local hasBitwarden = false
-    if context.windows then
-        for _, win in context.windows do
-            if win.scratchpadSlot == 8 then
-                hasBitwarden = true
-                break
+local function bindScratchpadApp(binding: string, slot: number, bundleId: string, label: string)
+    omniwm.keymap.set(binding, function(context)
+        local hasWindow = false
+        if context.windows then
+            for _, win in context.windows do
+                if win.scratchpadSlot == slot then
+                    hasWindow = true
+                    break
+                end
             end
         end
-    end
 
-    if hasBitwarden then
-        omniwm.dispatch(omniwm.cmd.scratchpad("toggle", 8))
-    else
-        omniwm.openApp("com.bitwarden.desktop")
-    end
-end, {
-    label = "Toggle Bitwarden scratchpad",
-    reads = { "windows", "details" },
-})
+        if hasWindow then
+            omniwm.dispatch(omniwm.cmd.scratchpad("toggle", slot))
+        else
+            omniwm.openApp(bundleId)
+        end
+    end, {
+        label = label,
+        reads = { "windows", "details" },
+    })
+end
+
+bindScratchpadApp("Control+Option+Shift+Command+F", 7, "com.apple.finder", "Toggle Finder scratchpad")
+bindScratchpadApp("Control+Option+Shift+Command+B", 8, "com.bitwarden.desktop", "Toggle Bitwarden scratchpad")
