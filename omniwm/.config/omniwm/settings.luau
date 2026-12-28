@@ -217,7 +217,7 @@ local settings: OmniWMSettings = {
             green = 0.5,
             red = 0.5,
         },
-        enabled = true,
+        enabled = false,
         floatingColor = {
             alpha = 0.55,
             blue = 0.5,
