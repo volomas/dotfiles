@@ -149,27 +149,6 @@ omniwm.on("window.close", function(event)
     sized[event.id] = nil
 end)
 
-omniwm.keymap.set("Control+Option+Shift+Command+E", function(context)
-    local hasFinder = false
-    if context.windows then
-        for _, win in context.windows do
-            if win.scratchpadSlot == 7 then
-                hasFinder = true
-                break
-            end
-        end
-    end
-
-    if hasFinder then
-        omniwm.dispatch(omniwm.cmd.scratchpad("toggle", 7))
-    else
-        omniwm.launch({ "/usr/bin/open", "/Users/vmas" })
-    end
-end, {
-    label = "Toggle Finder scratchpad",
-    reads = { "windows", "details" },
-})
-
 omniwm.keymap.set("Control+Option+Shift+Command+B", function(context)
     local hasBitwarden = false
     if context.windows then

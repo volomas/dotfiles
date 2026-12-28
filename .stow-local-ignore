@@ -3,4 +3,5 @@
 .local
 .Brewfile
 install.sh
+macos.sh
 .gitignore
